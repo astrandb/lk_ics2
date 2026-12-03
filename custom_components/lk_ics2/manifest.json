@@ -4,6 +4,7 @@
   "categories": ["climate.thermostats_heating"],
   "codeowners": ["@astrandb"],
   "config_flow": true,
+  "connectivity": ["modbus"],
   "dependencies": ["modbus", "usb"],
   "documentation": "https://github.com/astrandb/lk_ics2",
   "homekit": {},
