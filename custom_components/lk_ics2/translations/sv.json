@@ -6,7 +6,6 @@
     },
     "error": {
       "cannot_connect": "Misslyckades att ansluta, försök igen",
-      "invalid_auth": "Ogiltig autentisering",
       "unknown": "Oväntat fel"
     },
     "step": {

@@ -47,6 +47,7 @@ class LKICS2Coordinator(DataUpdateCoordinator[UpdateReport]):
             update_interval=interval,
         )
 
+        self.entry = entry
         self.device = device
         self._poll = poll
 
@@ -70,7 +71,7 @@ class LKICS2Coordinator(DataUpdateCoordinator[UpdateReport]):
     def device_info(self) -> DeviceInfo:
         """Describe the device to the registry."""
         return DeviceInfo(
-            identifiers={(DOMAIN, f"ABC123_{self.device.unit}")},
+            identifiers={(DOMAIN, self.entry.entry_id)},
             manufacturer="LK Systems",
             model="ICS.2",
         )

@@ -3,9 +3,15 @@
 import logging
 from typing import Any
 
-import voluptuous as vol
+from modbus_connection import ModbusSerialParams
+import probatio
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.components.modbus import async_get_temporary_unit
+from homeassistant.config_entries import (
+    ConfigFlow,
+    ConfigFlowResult,
+    HomeAssistantError,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.selector import (
     NumberSelector,
@@ -19,46 +25,43 @@ from .lk_modbus.const import DEFAULT_ZONE_COUNT, MAX_ZONES
 
 _LOGGER = logging.getLogger(__name__)
 
-STEP_USER_DATA_SCHEMA = vol.Schema(
+STEP_USER_DATA_SCHEMA = probatio.Schema(
     {
-        vol.Required(CONF_SERIAL_PORT): SerialPortSelector(),
-        vol.Required(CONF_UNIT, default=1): vol.All(
+        probatio.Required(CONF_SERIAL_PORT): SerialPortSelector(),
+        probatio.Required(CONF_UNIT, default=1): probatio.All(
             NumberSelector(
                 NumberSelectorConfig(min=1, max=247, mode=NumberSelectorMode.BOX)
             ),
-            vol.Coerce(int),
+            probatio.Coerce(int),
         ),
-        vol.Required(CONF_ZONE_COUNT, default=DEFAULT_ZONE_COUNT): vol.All(
+        probatio.Required(CONF_ZONE_COUNT, default=DEFAULT_ZONE_COUNT): probatio.All(
             NumberSelector(
                 NumberSelectorConfig(min=1, max=MAX_ZONES, mode=NumberSelectorMode.BOX)
             ),
-            vol.Coerce(int),
+            probatio.Coerce(int),
         ),
     }
 )
 
 
-class PlaceholderHub:
-    """Placeholder class to make tests pass.
+async def validate_input(
+    hass: HomeAssistant, user_input: dict[str, Any]
+) -> dict[str, Any]:
+    """Validate the user input allows us to connect."""
 
-    TODO Remove this placeholder class and replace with things from your PyPI package.
-    """
-
-    def __init__(self, serial_port: str) -> None:
-        """Initialize."""
-        self.serial_port = serial_port
-
-    async def authenticate(self) -> bool:
-        """Test if we can authenticate with the host."""
-        return True
-
-
-async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, Any]:
-    """Validate the user input allows us to connect.
-
-    Data has the keys from STEP_USER_DATA_SCHEMA with values provided by the user.
-    """
-    _ = PlaceholderHub(data[CONF_SERIAL_PORT])
+    async with async_get_temporary_unit(
+        hass,
+        ModbusSerialParams(
+            device=user_input[CONF_SERIAL_PORT], baudrate=38400, framer="rtu"
+        ),
+        unit_id=user_input[CONF_UNIT],
+    ) as unit:
+        try:
+            await unit.read_input_registers(1000, 1)
+        except HomeAssistantError as err:
+            raise CannotConnect from err
+        except Exception as err:
+            raise CannotConnect from err
 
     return {"title": "LK ICS.2 Controller"}
 
@@ -78,8 +81,6 @@ class LKICS2ConfigFlow(ConfigFlow, domain=DOMAIN):
                 info = await validate_input(self.hass, user_input)
             except CannotConnect:
                 errors["base"] = "cannot_connect"
-            except InvalidAuth:
-                errors["base"] = "invalid_auth"
             except Exception:  # pylint: disable=broad-except # noqa: BLE001
                 errors["base"] = "unknown"
             else:
@@ -92,10 +93,35 @@ class LKICS2ConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="user", data_schema=STEP_USER_DATA_SCHEMA, errors=errors
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Handle reconfigure flow."""
+        errors: dict[str, str] = {}
+
+        entry = self._get_reconfigure_entry()
+
+        if user_input is not None:
+            try:
+                await validate_input(self.hass, user_input)
+            except CannotConnect:
+                errors["base"] = "cannot_connect"
+            except Exception:  # pylint: disable=broad-except # noqa: BLE001
+                errors["base"] = "unknown"
+            else:
+                return self.async_update_reload_and_abort(
+                    entry,
+                    data=user_input,
+                )
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(
+                STEP_USER_DATA_SCHEMA, entry.data
+            ),
+            errors=errors,
+        )
+
 
 class CannotConnect(Exception):
     """Error to indicate we cannot connect."""
-
-
-class InvalidAuth(Exception):
-    """Error to indicate there is invalid auth."""

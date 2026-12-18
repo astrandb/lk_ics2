@@ -7,14 +7,10 @@
   "connectivity": ["modbus"],
   "dependencies": ["modbus", "usb"],
   "documentation": "https://github.com/astrandb/lk_ics2",
-  "homekit": {},
   "integration_type": "hub",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/astrandb/lk_ics2/issues",
   "loggers": ["lk_modbus", "modbus_connection", "tmodbus"],
-  "quality_scale": "bronze",
   "requirements": [],
-  "ssdp": [],
-  "version": "2026.11.0",
-  "zeroconf": []
+  "version": "2026.11.0"
 }

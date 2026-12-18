@@ -8,8 +8,7 @@ This integration exposes LK ICS.2 underfloor heating controller as a number of c
 
 ### Preferred download method
 
-- Use Marketplace (HACS), add this repo as a custom repository and install "LK Underfloor heating ICS.2" integration.
-- Restart Home Assistant
+- Go to Marketplace in Home Assistant, search for "LK Underfloor heating ICS.2", and install the integration and follow the instructions.
 
 ### Manual download method
 
