@@ -112,6 +112,7 @@ class LKICS2ConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_update_reload_and_abort(
                     entry,
                     data=user_input,
+                    reason="reconfigure_successful",
                 )
 
         return self.async_show_form(
