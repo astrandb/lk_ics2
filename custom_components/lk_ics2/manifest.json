@@ -12,5 +12,5 @@
   "issue_tracker": "https://github.com/astrandb/lk_ics2/issues",
   "loggers": ["lk_modbus", "modbus_connection", "tmodbus"],
   "requirements": [],
-  "version": "2026.11.0"
+  "version": "2026.12.1"
 }
